@@ -3,6 +3,11 @@ package com.example.projetofinalcardapio.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,6 +24,9 @@ fun MainScreen(
     onNavigateToExpenses: () -> Unit,
     onNavigateToSplit: () -> Unit
 ) {
+    val persons by viewModel.persons.collectAsState()
+    var showNoPersonsAlert by remember { mutableStateOf(false) }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -49,7 +57,13 @@ fun MainScreen(
             }
 
             Button(
-                onClick = onNavigateToExpenses,
+                onClick = {
+                    if (persons.isEmpty()) {
+                        showNoPersonsAlert = true
+                    } else {
+                        onNavigateToExpenses()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
@@ -78,5 +92,18 @@ fun MainScreen(
                 Text(text = stringResource(R.string.btn_clear_data))
             }
         }
+    }
+
+    if (showNoPersonsAlert) {
+        AlertDialog(
+            onDismissRequest = { showNoPersonsAlert = false },
+            title = { Text(stringResource(R.string.alert_no_persons_title)) },
+            text = { Text(stringResource(R.string.alert_no_persons_message)) },
+            confirmButton = {
+                TextButton(onClick = { showNoPersonsAlert = false }) {
+                    Text(stringResource(R.string.btn_ok))
+                }
+            }
+        )
     }
 }

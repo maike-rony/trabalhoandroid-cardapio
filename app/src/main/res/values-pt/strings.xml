@@ -13,6 +13,10 @@
     <string name="btn_add">Adicionar</string>
     <string name="btn_add_expense">Adicionar Despesa</string>
     <string name="btn_clear_data">Limpar Dados</string>
+    <string name="btn_ok">OK</string>
+
+    <string name="alert_no_persons_title">Nenhuma pessoa cadastrada</string>
+    <string name="alert_no_persons_message">Cadastre pelo menos uma pessoa antes de lan\u00e7ar uma despesa.</string>
 
     <string name="hint_person_name">Nome da Pessoa</string>
     <string name="header_registered_persons">Pessoas Cadastradas:</string>

@@ -13,6 +13,10 @@
     <string name="btn_add">Add</string>
     <string name="btn_add_expense">Add Expense</string>
     <string name="btn_clear_data">Clear Data</string>
+    <string name="btn_ok">OK</string>
+
+    <string name="alert_no_persons_title">No persons registered</string>
+    <string name="alert_no_persons_message">Register at least one person before adding an expense.</string>
 
     <string name="hint_person_name">Person Name</string>
     <string name="header_registered_persons">Registered Persons:</string>
