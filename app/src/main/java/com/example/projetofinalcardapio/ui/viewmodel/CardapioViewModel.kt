@@ -8,7 +8,6 @@ import com.example.projetofinalcardapio.model.Person
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 class CardapioViewModel(application: Application) : AndroidViewModel(application) {
     private val dbHelper = CardapioDatabaseHelper(application)
@@ -19,7 +18,7 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
     private val _todasAsPessoas = MutableStateFlow<List<String>>(dbHelper.getAllTodasAsPessoas())
     val todasAsPessoas: StateFlow<List<String>> = _todasAsPessoas.asStateFlow()
 
-    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
+    private val _expenses = MutableStateFlow<List<Expense>>(dbHelper.getAllExpenses())
     val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
 
     fun addPerson(name: String) {
@@ -31,17 +30,16 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun addExpense(description: String, amount: Double, isShared: Boolean, payerId: String?) {
+    fun addExpense(description: String, amount: Double, isShared: Boolean, payerName: String?) {
         val parsedAmount = if (amount.isNaN()) 0.0 else amount
         if (description.isNotBlank() && parsedAmount > 0.0) {
-            _expenses.update {
-                it + Expense(
-                    description = description.trim(),
-                    amount = parsedAmount,
-                    isShared = isShared,
-                    payerId = if (isShared) null else payerId
-                )
-            }
+            dbHelper.insertExpense(
+                description = description.trim(),
+                amount = parsedAmount,
+                isShared = isShared,
+                payerName = if (isShared) null else payerName
+            )
+            _expenses.value = dbHelper.getAllExpenses()
         }
     }
 
@@ -63,8 +61,8 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
         }
 
         specificExpenses.forEach { expense ->
-            expense.payerId?.let { pId ->
-                val person = currentPersons.find { it.id == pId }
+            expense.payerId?.let { payerName ->
+                val person = currentPersons.find { it.name == payerName }
                 if (person != null) {
                     result[person] = (result[person] ?: 0.0) + expense.amount
                 }

@@ -27,7 +27,7 @@ fun ExpenseScreen(
     var description by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var isShared by remember { mutableStateOf(true) }
-    var selectedPayerId by remember { mutableStateOf<String?>(null) }
+    var selectedPayerName by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
 
     val promptSelectPayer = stringResource(R.string.prompt_select_payer)
@@ -89,19 +89,21 @@ fun ExpenseScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (!isShared) {
-                val selectedPersonName = persons.find { it.id == selectedPayerId }?.name ?: promptSelectPayer
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentSize(Alignment.TopStart)
+            // Spinner / Dropdown for "Quem Paga" (Disabled / ignored if isShared is true)
+            val currentSelectedPayer = selectedPayerName ?: promptSelectPayer
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentSize(Alignment.TopStart)
+            ) {
+                OutlinedButton(
+                    onClick = { if (!isShared) expanded = true },
+                    enabled = !isShared,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    OutlinedButton(
-                        onClick = { expanded = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(text = labelPayerFormat.format(selectedPersonName))
-                    }
+                    Text(text = labelPayerFormat.format(if (isShared) (if (promptSelectPayer.contains("Select")) "N/A (Shared)" else "N/A (Compartilhada)") else currentSelectedPayer))
+                }
+                if (!isShared) {
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
@@ -110,15 +112,16 @@ fun ExpenseScreen(
                             DropdownMenuItem(
                                 text = { Text(person.name) },
                                 onClick = {
-                                    selectedPayerId = person.id
+                                    selectedPayerName = person.name
                                     expanded = false
                                 }
                             )
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = {
@@ -128,12 +131,12 @@ fun ExpenseScreen(
                             description = description,
                             amount = parsedAmount,
                             isShared = isShared,
-                            payerId = if (isShared) null else selectedPayerId
+                            payerName = if (isShared) null else selectedPayerName
                         )
                         description = ""
                         amount = ""
                         isShared = true
-                        selectedPayerId = null
+                        selectedPayerName = null
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -149,7 +152,7 @@ fun ExpenseScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(expenses) { expense ->
-                    val payerName = persons.find { it.id == expense.payerId }?.name ?: everyoneText
+                    val payerName = expense.payerId ?: everyoneText
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
