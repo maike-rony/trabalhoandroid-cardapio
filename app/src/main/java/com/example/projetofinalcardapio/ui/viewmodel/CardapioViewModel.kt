@@ -1,6 +1,8 @@
 package com.example.projetofinalcardapio.ui.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.example.projetofinalcardapio.data.local.CardapioDatabaseHelper
 import com.example.projetofinalcardapio.model.Expense
 import com.example.projetofinalcardapio.model.Person
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,16 +10,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class CardapioViewModel : ViewModel() {
-    private val _persons = MutableStateFlow<List<Person>>(emptyList())
+class CardapioViewModel(application: Application) : AndroidViewModel(application) {
+    private val dbHelper = CardapioDatabaseHelper(application)
+
+    private val _persons = MutableStateFlow<List<Person>>(dbHelper.getPessoasParaRatear())
     val persons: StateFlow<List<Person>> = _persons.asStateFlow()
+
+    private val _todasAsPessoas = MutableStateFlow<List<String>>(dbHelper.getAllTodasAsPessoas())
+    val todasAsPessoas: StateFlow<List<String>> = _todasAsPessoas.asStateFlow()
 
     private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
     val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
 
     fun addPerson(name: String) {
-        if (name.isNotBlank()) {
-            _persons.update { it + Person(name = name.trim()) }
+        val trimmed = name.trim()
+        if (trimmed.isNotBlank()) {
+            dbHelper.insertPerson(trimmed)
+            _persons.value = dbHelper.getPessoasParaRatear()
+            _todasAsPessoas.value = dbHelper.getAllTodasAsPessoas()
         }
     }
 

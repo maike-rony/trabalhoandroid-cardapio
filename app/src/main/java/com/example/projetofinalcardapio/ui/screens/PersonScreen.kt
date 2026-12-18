@@ -19,7 +19,14 @@ fun PersonScreen(
     onBack: () -> Unit
 ) {
     val persons by viewModel.persons.collectAsState()
+    val todasAsPessoas by viewModel.todasAsPessoas.collectAsState()
     var nameInput by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+
+    val filteredSuggestions = remember(nameInput, todasAsPessoas) {
+        if (nameInput.isBlank()) emptyList()
+        else todasAsPessoas.filter { it.contains(nameInput, ignoreCase = true) && it != nameInput }
+    }
 
     Scaffold(
         topBar = {
@@ -39,12 +46,37 @@ fun PersonScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            OutlinedTextField(
-                value = nameInput,
-                onValueChange = { nameInput = it },
-                label = { Text(stringResource(R.string.hint_person_name)) },
+            Box(
                 modifier = Modifier.fillMaxWidth()
-            )
+            ) {
+                OutlinedTextField(
+                    value = nameInput,
+                    onValueChange = {
+                        nameInput = it
+                        expanded = true
+                    },
+                    label = { Text(stringResource(R.string.hint_person_name)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (filteredSuggestions.isNotEmpty() && expanded) {
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        properties = androidx.compose.ui.window.PopupProperties(focusable = false)
+                    ) {
+                        filteredSuggestions.forEach { suggestion ->
+                            DropdownMenuItem(
+                                text = { Text(suggestion) },
+                                onClick = {
+                                    nameInput = suggestion
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -53,6 +85,7 @@ fun PersonScreen(
                     if (nameInput.isNotBlank()) {
                         viewModel.addPerson(nameInput)
                         nameInput = ""
+                        expanded = false
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
