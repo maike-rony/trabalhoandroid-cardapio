@@ -11,23 +11,37 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+private val LightColorScheme = lightColorScheme(
+    primary = Primary,
+    secondary = Secondary,
+    tertiary = Accent,
+    background = Background,
+    surface = Surface,
+    onPrimary = Surface,
+    onSecondary = Surface,
+    onBackground = TextPrimary,
+    onSurface = TextPrimary,
+    error = Error
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+private val DarkColorScheme = darkColorScheme(
+    primary = Secondary,
+    secondary = Primary,
+    tertiary = Accent,
+    background = TextPrimary,
+    surface = Primary,
+    onPrimary = Surface,
+    onSecondary = Surface,
+    onBackground = Background,
+    onSurface = Surface,
+    error = Error
 )
 
 @Composable
 fun ProjetoFinalCardapioTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Dynamic color disabled by default to enforce custom palette
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
