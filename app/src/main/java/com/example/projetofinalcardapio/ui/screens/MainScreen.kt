@@ -26,6 +26,7 @@ fun MainScreen(
 ) {
     val persons by viewModel.persons.collectAsState()
     var showNoPersonsAlert by remember { mutableStateOf(false) }
+    var showClearDataAlert by remember { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -83,7 +84,7 @@ fun MainScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedButton(
-                onClick = { viewModel.clearData() },
+                onClick = { showClearDataAlert = true },
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -102,6 +103,29 @@ fun MainScreen(
             confirmButton = {
                 TextButton(onClick = { showNoPersonsAlert = false }) {
                     Text(stringResource(R.string.btn_ok))
+                }
+            }
+        )
+    }
+
+    if (showClearDataAlert) {
+        AlertDialog(
+            onDismissRequest = { showClearDataAlert = false },
+            title = { Text(stringResource(R.string.alert_clear_data_title)) },
+            text = { Text(stringResource(R.string.alert_clear_data_message)) },
+            dismissButton = {
+                TextButton(onClick = { showClearDataAlert = false }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.clearData()
+                        showClearDataAlert = false
+                    }
+                ) {
+                    Text(stringResource(R.string.btn_confirm))
                 }
             }
         )

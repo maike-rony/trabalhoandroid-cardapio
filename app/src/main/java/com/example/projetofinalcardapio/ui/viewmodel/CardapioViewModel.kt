@@ -31,21 +31,28 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
 
     fun addPerson(name: String) {
         val trimmed = name.trim()
-        if (trimmed.isNotBlank()) {
+        val alreadyRegistered = _persons.value.any { it.name.equals(trimmed, ignoreCase = true) }
+        if (trimmed.isNotBlank() && !alreadyRegistered) {
             dbHelper.insertPerson(trimmed)
             _persons.value = dbHelper.getPessoasParaRatear()
             _todasAsPessoas.value = dbHelper.getAllTodasAsPessoas()
         }
     }
 
-    fun deletePerson(id: String) {
+    fun deletePerson(id: String): Boolean {
+        val person = _persons.value.firstOrNull { it.id == id } ?: return false
+        val hasSpecificExpenses = _expenses.value.any { !it.isShared && it.payerId == person.name }
+        if (hasSpecificExpenses) return false
+
         dbHelper.deletePerson(id)
         _persons.value = dbHelper.getPessoasParaRatear()
+        return true
     }
 
     fun addExpense(description: String, amount: Double, isShared: Boolean, payerName: String?) {
-        val parsedAmount = if (amount.isNaN()) 0.0 else amount
-        if (description.isNotBlank() && parsedAmount > 0.0) {
+        val parsedAmount = if (amount.isFinite()) amount else 0.0
+        val validPayer = isShared || persons.value.any { it.name == payerName }
+        if (persons.value.isNotEmpty() && description.isNotBlank() && parsedAmount > 0.0 && validPayer) {
             dbHelper.insertExpense(
                 description = description.trim(),
                 amount = parsedAmount,
@@ -75,7 +82,7 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
         val specificExpenses = currentExpenses.filter { !it.isShared }
 
         val totalShared = sharedExpenses.sumOf { it.amount }
-        val perPersonShared = if (currentPersons.isNotEmpty()) totalShared / currentPersons.size else 0.0
+        val perPersonShared = totalShared / currentPersons.size
 
         return currentPersons.map { person ->
             val personSpecifics = specificExpenses.filter { it.payerId == person.name }
@@ -90,5 +97,10 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
                 specificExpenses = personSpecifics
             )
         }
+    }
+
+    override fun onCleared() {
+        dbHelper.close()
+        super.onCleared()
     }
 }

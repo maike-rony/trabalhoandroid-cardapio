@@ -113,13 +113,13 @@ fun SplitScreen(
                                     }
 
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    Divider()
+                                    HorizontalDivider()
                                     Spacer(modifier = Modifier.height(8.dp))
 
                                     // Shared expenses breakdown with names and total
                                     if (detail.sharedExpenses.isNotEmpty()) {
                                         Text(
-                                            text = "• Rateio Compartilhado (Total Geral: R$ ${String.format(Locale.US, "%.2f", totalSharedSum)} / ${persons.size} pessoas = R$ ${String.format(Locale.US, "%.2f", detail.sharedAmount)}):",
+                                            text = "\u2022 Rateio Compartilhado (Total Geral: R$ ${String.format(Locale.US, "%.2f", totalSharedSum)} / ${persons.size} pessoas = R$ ${String.format(Locale.US, "%.2f", detail.sharedAmount)}):",
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -146,7 +146,7 @@ fun SplitScreen(
                                         Spacer(modifier = Modifier.height(6.dp))
                                     } else {
                                         Text(
-                                            text = "• Rateio Compartilhado: R$ 0,00",
+                                            text = "\u2022 Rateio Compartilhado: R$ 0,00",
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -157,7 +157,7 @@ fun SplitScreen(
                                     // Specific expenses breakdown
                                     if (detail.specificExpenses.isNotEmpty()) {
                                         Text(
-                                            text = "• Despesas Específicas:",
+                                            text = "\u2022 Despesas Espec\u00edficas:",
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant

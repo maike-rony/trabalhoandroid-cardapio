@@ -231,7 +231,7 @@ fun ExpenseScreen(
                                     onClick = { viewModel.deleteExpense(expense.id) },
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                 ) {
-                                    Text("Excluir")
+                                    Text(stringResource(R.string.btn_delete))
                                 }
                             }
                         }

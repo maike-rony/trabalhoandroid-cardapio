@@ -26,6 +26,7 @@ fun PersonScreen(
     val todasAsPessoas by viewModel.todasAsPessoas.collectAsState()
     var nameInput by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
+    var showDeleteBlockedAlert by remember { mutableStateOf(false) }
 
     val filteredSuggestions = remember(nameInput, todasAsPessoas) {
         if (nameInput.isBlank()) emptyList()
@@ -144,10 +145,14 @@ fun PersonScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(
-                                    onClick = { viewModel.deletePerson(person.id) },
+                                    onClick = {
+                                        if (!viewModel.deletePerson(person.id)) {
+                                            showDeleteBlockedAlert = true
+                                        }
+                                    },
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                 ) {
-                                    Text("Excluir")
+                                    Text(stringResource(R.string.btn_delete))
                                 }
                             }
                         }
@@ -156,5 +161,18 @@ fun PersonScreen(
             }
 
         }
+    }
+
+    if (showDeleteBlockedAlert) {
+        AlertDialog(
+            onDismissRequest = { showDeleteBlockedAlert = false },
+            title = { Text(stringResource(R.string.alert_delete_person_title)) },
+            text = { Text(stringResource(R.string.alert_delete_person_message)) },
+            confirmButton = {
+                TextButton(onClick = { showDeleteBlockedAlert = false }) {
+                    Text(stringResource(R.string.btn_ok))
+                }
+            }
+        )
     }
 }

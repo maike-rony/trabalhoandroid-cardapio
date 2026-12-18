@@ -11,7 +11,7 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
 
     companion object {
         private const val DATABASE_NAME = "cardapio.db"
-        private const val DATABASE_VERSION = 2
+        private const val DATABASE_VERSION = 3
 
         private const val TABLE_TODAS_AS_PESSOAS = "todasAsPessoas"
         private const val TABLE_PESSOA_PARA_RATEAR = "pessoaParaRatear"
@@ -29,7 +29,7 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
 
     override fun onCreate(db: SQLiteDatabase) {
         val createTodasQuery = "CREATE TABLE $TABLE_TODAS_AS_PESSOAS ($COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COLUMN_NAME TEXT UNIQUE);"
-        val createRatearQuery = "CREATE TABLE $TABLE_PESSOA_PARA_RATEAR ($COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COLUMN_NAME TEXT);"
+        val createRatearQuery = "CREATE TABLE $TABLE_PESSOA_PARA_RATEAR ($COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COLUMN_NAME TEXT UNIQUE);"
         val createDespesasQuery = "CREATE TABLE $TABLE_DESPESAS ($COLUMN_EXPENSE_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COLUMN_EXPENSE_DESC TEXT, $COLUMN_EXPENSE_AMOUNT REAL, $COLUMN_EXPENSE_IS_SHARED INTEGER, $COLUMN_EXPENSE_PAYER TEXT);"
         
         db.execSQL(createTodasQuery)
@@ -38,20 +38,24 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_TODAS_AS_PESSOAS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_PESSOA_PARA_RATEAR")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_DESPESAS")
-        onCreate(db)
+        if (oldVersion < 3) {
+            val migratedTable = "${TABLE_PESSOA_PARA_RATEAR}_migrated"
+            db.execSQL("DROP TABLE IF EXISTS $migratedTable")
+            db.execSQL("CREATE TABLE $migratedTable ($COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COLUMN_NAME TEXT UNIQUE)")
+            db.execSQL(
+                "INSERT OR IGNORE INTO $migratedTable ($COLUMN_NAME) " +
+                    "SELECT $COLUMN_NAME FROM $TABLE_PESSOA_PARA_RATEAR ORDER BY $COLUMN_ID ASC"
+            )
+            db.execSQL("DROP TABLE $TABLE_PESSOA_PARA_RATEAR")
+            db.execSQL("ALTER TABLE $migratedTable RENAME TO $TABLE_PESSOA_PARA_RATEAR")
+        }
     }
 
     fun clearAllData() {
-        try {
-            val db = writableDatabase
-            db.delete(TABLE_TODAS_AS_PESSOAS, null, null)
-            db.delete(TABLE_PESSOA_PARA_RATEAR, null, null)
-            db.delete(TABLE_DESPESAS, null, null)
-        } catch (_: Exception) {
-        }
+        val db = writableDatabase
+        db.delete(TABLE_TODAS_AS_PESSOAS, null, null)
+        db.delete(TABLE_PESSOA_PARA_RATEAR, null, null)
+        db.delete(TABLE_DESPESAS, null, null)
     }
 
     fun insertPerson(name: String) {
@@ -60,7 +64,7 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
         db.insertWithOnConflict(TABLE_TODAS_AS_PESSOAS, null, valuesTodas, SQLiteDatabase.CONFLICT_IGNORE)
 
         val valuesRatear = ContentValues().apply { put(COLUMN_NAME, name) }
-        db.insert(TABLE_PESSOA_PARA_RATEAR, null, valuesRatear)
+        db.insertWithOnConflict(TABLE_PESSOA_PARA_RATEAR, null, valuesRatear, SQLiteDatabase.CONFLICT_IGNORE)
     }
 
     fun deletePerson(id: String) {
@@ -71,7 +75,7 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
     fun getAllTodasAsPessoas(): List<String> {
         val list = mutableListOf<String>()
         val db = readableDatabase
-        val cursor = db.query(TABLE_TODAS_AS_PESSOAS, arrayOf(COLUMN_NAME), null, null, null, null, null)
+        val cursor = db.query(TABLE_TODAS_AS_PESSOAS, arrayOf(COLUMN_NAME), null, null, null, null, "$COLUMN_ID ASC")
         while (cursor.moveToNext()) {
             val name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME))
             list.add(name)
@@ -83,7 +87,7 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
     fun getPessoasParaRatear(): List<Person> {
         val list = mutableListOf<Person>()
         val db = readableDatabase
-        val cursor = db.query(TABLE_PESSOA_PARA_RATEAR, arrayOf(COLUMN_ID, COLUMN_NAME), null, null, null, null, null)
+        val cursor = db.query(TABLE_PESSOA_PARA_RATEAR, arrayOf(COLUMN_ID, COLUMN_NAME), null, null, null, null, "$COLUMN_ID ASC")
         while (cursor.moveToNext()) {
             val id = cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_ID)).toString()
             val name = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME))
@@ -112,7 +116,7 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
     fun getAllExpenses(): List<Expense> {
         val list = mutableListOf<Expense>()
         val db = readableDatabase
-        val cursor = db.query(TABLE_DESPESAS, arrayOf(COLUMN_EXPENSE_ID, COLUMN_EXPENSE_DESC, COLUMN_EXPENSE_AMOUNT, COLUMN_EXPENSE_IS_SHARED, COLUMN_EXPENSE_PAYER), null, null, null, null, null)
+        val cursor = db.query(TABLE_DESPESAS, arrayOf(COLUMN_EXPENSE_ID, COLUMN_EXPENSE_DESC, COLUMN_EXPENSE_AMOUNT, COLUMN_EXPENSE_IS_SHARED, COLUMN_EXPENSE_PAYER), null, null, null, null, "$COLUMN_EXPENSE_ID ASC")
         while (cursor.moveToNext()) {
             val id = cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_EXPENSE_ID)).toString()
             val desc = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_EXPENSE_DESC))

@@ -13,10 +13,17 @@
     <string name="btn_add">Adicionar</string>
     <string name="btn_add_expense">Adicionar Despesa</string>
     <string name="btn_clear_data">Limpar Dados</string>
+    <string name="btn_delete">Excluir</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_confirm">Confirmar</string>
     <string name="btn_ok">OK</string>
 
     <string name="alert_no_persons_title">Nenhuma pessoa cadastrada</string>
     <string name="alert_no_persons_message">Cadastre pelo menos uma pessoa antes de lan\u00e7ar uma despesa.</string>
+    <string name="alert_clear_data_title">Limpar todos os dados?</string>
+    <string name="alert_clear_data_message">Todas as pessoas e despesas cadastradas ser\u00e3o removidas permanentemente.</string>
+    <string name="alert_delete_person_title">Pessoa não pode ser excluída</string>
+    <string name="alert_delete_person_message">Esta pessoa é pagadora de uma despesa específica. Exclua essa despesa primeiro.</string>
 
     <string name="hint_person_name">Nome da Pessoa</string>
     <string name="header_registered_persons">Pessoas Cadastradas:</string>
