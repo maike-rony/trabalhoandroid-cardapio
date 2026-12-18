@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetofinalcardapio.R
 import com.example.projetofinalcardapio.ui.viewmodel.CardapioViewModel
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +49,7 @@ fun SplitScreen(
         ) {
             Text(text = stringResource(R.string.header_split_summary), fontSize = 20.sp)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = totalGeneralFormat.format(totalExpense), fontSize = 16.sp)
+            Text(text = String.format(Locale.US, totalGeneralFormat, totalExpense), fontSize = 16.sp)
             Spacer(modifier = Modifier.height(16.dp))
 
             if (splitResults.isEmpty()) {
@@ -72,7 +73,7 @@ fun SplitScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(text = person.name, fontSize = 16.sp)
-                                Text(text = "R$ %.2f".format(amount), fontSize = 16.sp)
+                                Text(text = "R$ ${String.format(Locale.US, "%.2f", amount)}", fontSize = 16.sp)
                             }
                         }
                     }

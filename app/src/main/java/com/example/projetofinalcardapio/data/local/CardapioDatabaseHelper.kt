@@ -89,6 +89,11 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
         db.insert(TABLE_DESPESAS, null, values)
     }
 
+    fun deleteExpense(expenseId: String) {
+        val db = writableDatabase
+        db.delete(TABLE_DESPESAS, "$COLUMN_EXPENSE_ID = ?", arrayOf(expenseId))
+    }
+
     fun getAllExpenses(): List<Expense> {
         val list = mutableListOf<Expense>()
         val db = readableDatabase

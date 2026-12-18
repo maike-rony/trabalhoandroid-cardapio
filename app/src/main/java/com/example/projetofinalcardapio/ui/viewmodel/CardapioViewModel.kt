@@ -43,6 +43,11 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun deleteExpense(id: String) {
+        dbHelper.deleteExpense(id)
+        _expenses.value = dbHelper.getAllExpenses()
+    }
+
     fun calculateSplit(currentPersons: List<Person>, currentExpenses: List<Expense>): Map<Person, Double> {
         if (currentPersons.isEmpty()) return emptyMap()
 

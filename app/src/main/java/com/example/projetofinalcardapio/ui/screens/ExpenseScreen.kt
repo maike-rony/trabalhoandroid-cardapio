@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetofinalcardapio.R
 import com.example.projetofinalcardapio.ui.viewmodel.CardapioViewModel
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,6 +39,9 @@ fun ExpenseScreen(
     val typeSpecificFormat = stringResource(R.string.type_specific)
     val everyoneText = stringResource(R.string.prompt_select_payer).let { if (it.contains("Select")) "Everyone" else "Todos" }
 
+    val parsedAmount = amount.replace(',', '.').toDoubleOrNull() ?: 0.0
+    val isFormValid = description.isNotBlank() && parsedAmount > 0.0 && (isShared || !selectedPayerName.isNullOrBlank())
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -60,6 +64,7 @@ fun ExpenseScreen(
                 value = description,
                 onValueChange = { description = it },
                 label = { Text(stringResource(R.string.hint_expense_description)) },
+                isError = description.isBlank() && amount.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -67,9 +72,18 @@ fun ExpenseScreen(
 
             OutlinedTextField(
                 value = amount,
-                onValueChange = { amount = it },
+                onValueChange = { input ->
+                    val digits = input.filter { it.isDigit() }
+                    amount = if (digits.isEmpty()) {
+                        ""
+                    } else {
+                        val parsed = digits.toLongOrNull() ?: 0L
+                        String.format(Locale.US, "%.2f", parsed / 100.0).replace('.', ',')
+                    }
+                },
                 label = { Text(stringResource(R.string.hint_expense_amount)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = amount.isNotBlank() && parsedAmount <= 0.0,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -89,7 +103,6 @@ fun ExpenseScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Spinner / Dropdown for "Quem Paga" (Disabled / ignored if isShared is true)
             val currentSelectedPayer = selectedPayerName ?: promptSelectPayer
             Box(
                 modifier = Modifier
@@ -125,8 +138,7 @@ fun ExpenseScreen(
 
             Button(
                 onClick = {
-                    val parsedAmount = amount.toDoubleOrNull() ?: 0.0
-                    if (description.isNotBlank() && parsedAmount > 0.0) {
+                    if (isFormValid) {
                         viewModel.addExpense(
                             description = description,
                             amount = parsedAmount,
@@ -139,6 +151,7 @@ fun ExpenseScreen(
                         selectedPayerName = null
                     }
                 },
+                enabled = isFormValid,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.btn_add_expense))
@@ -158,10 +171,24 @@ fun ExpenseScreen(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = labelDescFormat.format(expense.description), fontSize = 16.sp)
-                            Text(text = labelAmtFormat.format(expense.amount), fontSize = 14.sp)
-                            Text(text = if (expense.isShared) typeSharedText else typeSpecificFormat.format(payerName), fontSize = 14.sp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = labelDescFormat.format(expense.description), fontSize = 16.sp)
+                                Text(text = String.format(Locale.US, labelAmtFormat, expense.amount), fontSize = 14.sp)
+                                Text(text = if (expense.isShared) typeSharedText else typeSpecificFormat.format(payerName), fontSize = 14.sp)
+                            }
+                            TextButton(
+                                onClick = { viewModel.deleteExpense(expense.id) },
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                            ) {
+                                Text("Excluir")
+                            }
                         }
                     }
                 }
