@@ -189,22 +189,6 @@ fun SplitScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Button(
-                    onClick = onBack,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    modifier = Modifier.widthIn(min = 200.dp)
-                ) {
-                    Text(stringResource(R.string.btn_back))
-                }
-            }
         }
     }
 }

@@ -39,6 +39,7 @@ fun ExpenseScreen(
     var isShared by remember { mutableStateOf(true) }
     var selectedPayerName by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
+    var showNoPersonsAlert by remember { mutableStateOf(false) }
 
     val amountFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -164,7 +165,9 @@ fun ExpenseScreen(
 
                 Button(
                     onClick = {
-                        if (isFormValid) {
+                        if (persons.isEmpty()) {
+                            showNoPersonsAlert = true
+                        } else if (isFormValid) {
                             viewModel.addExpense(
                                 description = description,
                                 amount = parsedAmount,
@@ -232,26 +235,24 @@ fun ExpenseScreen(
                                 }
                             }
                         }
+
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Button(
-                    onClick = onBack,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    modifier = Modifier.widthIn(min = 200.dp)
-                ) {
-                    Text(stringResource(R.string.btn_back))
+    if (showNoPersonsAlert) {
+        AlertDialog(
+            onDismissRequest = { showNoPersonsAlert = false },
+            title = { Text(stringResource(R.string.alert_no_persons_title)) },
+            text = { Text(stringResource(R.string.alert_no_persons_message)) },
+            confirmButton = {
+                TextButton(onClick = { showNoPersonsAlert = false }) {
+                    Text(stringResource(R.string.btn_ok))
                 }
             }
-        }
+        )
     }
 }
