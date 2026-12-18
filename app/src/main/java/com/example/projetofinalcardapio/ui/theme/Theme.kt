@@ -40,7 +40,6 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun ProjetoFinalCardapioTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color disabled by default to enforce custom palette
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

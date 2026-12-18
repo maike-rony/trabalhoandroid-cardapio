@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name">Bill Splitter Cardapio</string>
     <string name="menu_title">Main Menu - Cardapio</string>
-    <string name="menu_register_persons">1. Register Persons</string>
-    <string name="menu_record_expenses">2. Record Expenses</string>
-    <string name="menu_split_bill">3. Split Bill</string>
+    <string name="menu_register_persons">Register Persons</string>
+    <string name="menu_record_expenses">Record Expenses</string>
+    <string name="menu_split_bill">Split Bill</string>
 
     <string name="title_register_persons">Register Persons</string>
     <string name="title_record_expenses">Record Expenses</string>

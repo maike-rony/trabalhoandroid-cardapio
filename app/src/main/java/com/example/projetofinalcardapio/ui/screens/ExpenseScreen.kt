@@ -43,6 +43,7 @@ fun ExpenseScreen(
     val isFormValid = description.isNotBlank() && parsedAmount > 0.0 && (isShared || !selectedPayerName.isNullOrBlank())
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.title_record_expenses)) },
@@ -50,7 +51,10 @@ fun ExpenseScreen(
                     TextButton(onClick = onBack) {
                         Text(stringResource(R.string.btn_back))
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { innerPadding ->

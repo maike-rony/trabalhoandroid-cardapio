@@ -30,6 +30,11 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun deletePerson(id: String) {
+        dbHelper.deletePerson(id)
+        _persons.value = dbHelper.getPessoasParaRatear()
+    }
+
     fun addExpense(description: String, amount: Double, isShared: Boolean, payerName: String?) {
         val parsedAmount = if (amount.isNaN()) 0.0 else amount
         if (description.isNotBlank() && parsedAmount > 0.0) {

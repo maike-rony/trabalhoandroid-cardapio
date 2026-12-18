@@ -30,6 +30,7 @@ fun SplitScreen(
     val totalGeneralFormat = stringResource(R.string.label_total_general)
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.title_split_bill)) },
@@ -37,7 +38,10 @@ fun SplitScreen(
                     TextButton(onClick = onBack) {
                         Text(stringResource(R.string.btn_back))
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { innerPadding ->

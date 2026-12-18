@@ -53,6 +53,11 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
         db.insert(TABLE_PESSOA_PARA_RATEAR, null, valuesRatear)
     }
 
+    fun deletePerson(id: String) {
+        val db = writableDatabase
+        db.delete(TABLE_PESSOA_PARA_RATEAR, "$COLUMN_ID = ?", arrayOf(id))
+    }
+
     fun getAllTodasAsPessoas(): List<String> {
         val list = mutableListOf<String>()
         val db = readableDatabase
