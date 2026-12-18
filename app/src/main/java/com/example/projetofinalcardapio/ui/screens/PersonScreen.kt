@@ -6,8 +6,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.projetofinalcardapio.R
 import com.example.projetofinalcardapio.ui.viewmodel.CardapioViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -22,10 +24,10 @@ fun PersonScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Cadastrar Pessoas") },
+                title = { Text(stringResource(R.string.title_register_persons)) },
                 navigationIcon = {
                     TextButton(onClick = onBack) {
-                        Text("Voltar")
+                        Text(stringResource(R.string.btn_back))
                     }
                 }
             )
@@ -40,7 +42,7 @@ fun PersonScreen(
             OutlinedTextField(
                 value = nameInput,
                 onValueChange = { nameInput = it },
-                label = { Text("Nome da Pessoa") },
+                label = { Text(stringResource(R.string.hint_person_name)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -55,12 +57,12 @@ fun PersonScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Adicionar")
+                Text(stringResource(R.string.btn_add))
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Pessoas Cadastradas:", fontSize = 18.sp)
+            Text(stringResource(R.string.header_registered_persons), fontSize = 18.sp)
 
             Spacer(modifier = Modifier.height(8.dp))
 

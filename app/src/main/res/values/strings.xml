@@ -1,3 +1,33 @@
 <resources>
-    <string name="app_name">ProjetoFinalCardapio</string>
+    <string name="app_name">Bill Splitter Cardapio</string>
+    <string name="menu_title">Main Menu - Cardapio</string>
+    <string name="menu_register_persons">1. Register Persons</string>
+    <string name="menu_record_expenses">2. Record Expenses</string>
+    <string name="menu_split_bill">3. Split Bill</string>
+
+    <string name="title_register_persons">Register Persons</string>
+    <string name="title_record_expenses">Record Expenses</string>
+    <string name="title_split_bill">Split Bill</string>
+
+    <string name="btn_back">Back</string>
+    <string name="btn_add">Add</string>
+    <string name="btn_add_expense">Add Expense</string>
+
+    <string name="hint_person_name">Person Name</string>
+    <string name="header_registered_persons">Registered Persons:</string>
+
+    <string name="hint_expense_description">Expense Description</string>
+    <string name="hint_expense_amount">Amount</string>
+    <string name="label_shared_expense">Shared Expense</string>
+    <string name="prompt_select_payer">Select payer</string>
+    <string name="label_payer">Payer: %s</string>
+    <string name="header_recorded_expenses">Recorded Expenses:</string>
+    <string name="label_expense_desc">Description: %s</string>
+    <string name="label_expense_amt">Amount: $%.2f</string>
+    <string name="type_shared">Type: Shared</string>
+    <string name="type_specific">Type: Specific (Paid by: %s)</string>
+
+    <string name="header_split_summary">Split Summary</string>
+    <string name="label_total_general">Total General: $%.2f</string>
+    <string name="msg_no_data">No person registered or expense recorded.</string>
 </resources>

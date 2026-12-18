@@ -8,8 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.projetofinalcardapio.R
 import com.example.projetofinalcardapio.ui.viewmodel.CardapioViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,13 +26,15 @@ fun SplitScreen(
     val splitResults = viewModel.calculateSplit(persons, expenses)
     val totalExpense = splitResults.values.sum()
 
+    val totalGeneralFormat = stringResource(R.string.label_total_general)
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Ratear Conta") },
+                title = { Text(stringResource(R.string.title_split_bill)) },
                 navigationIcon = {
                     TextButton(onClick = onBack) {
-                        Text("Voltar")
+                        Text(stringResource(R.string.btn_back))
                     }
                 }
             )
@@ -42,13 +46,13 @@ fun SplitScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            Text(text = "Resumo do Rateio", fontSize = 20.sp)
+            Text(text = stringResource(R.string.header_split_summary), fontSize = 20.sp)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Valor Total Geral: R$ %.2f".format(totalExpense), fontSize = 16.sp)
+            Text(text = totalGeneralFormat.format(totalExpense), fontSize = 16.sp)
             Spacer(modifier = Modifier.height(16.dp))
 
             if (splitResults.isEmpty()) {
-                Text(text = "Nenhuma pessoa cadastrada ou despesa lançada.", fontSize = 14.sp)
+                Text(text = stringResource(R.string.msg_no_data), fontSize = 14.sp)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize()

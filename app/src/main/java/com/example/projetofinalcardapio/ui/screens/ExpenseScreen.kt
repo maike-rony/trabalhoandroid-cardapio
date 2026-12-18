@@ -8,9 +8,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.projetofinalcardapio.R
 import com.example.projetofinalcardapio.ui.viewmodel.CardapioViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,13 +30,21 @@ fun ExpenseScreen(
     var selectedPayerId by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
 
+    val promptSelectPayer = stringResource(R.string.prompt_select_payer)
+    val labelPayerFormat = stringResource(R.string.label_payer)
+    val labelDescFormat = stringResource(R.string.label_expense_desc)
+    val labelAmtFormat = stringResource(R.string.label_expense_amt)
+    val typeSharedText = stringResource(R.string.type_shared)
+    val typeSpecificFormat = stringResource(R.string.type_specific)
+    val everyoneText = stringResource(R.string.prompt_select_payer).let { if (it.contains("Select")) "Everyone" else "Todos" }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Lançar Despesas") },
+                title = { Text(stringResource(R.string.title_record_expenses)) },
                 navigationIcon = {
                     TextButton(onClick = onBack) {
-                        Text("Voltar")
+                        Text(stringResource(R.string.btn_back))
                     }
                 }
             )
@@ -49,7 +59,7 @@ fun ExpenseScreen(
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
-                label = { Text("Descrição da Despesa") },
+                label = { Text(stringResource(R.string.hint_expense_description)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -58,7 +68,7 @@ fun ExpenseScreen(
             OutlinedTextField(
                 value = amount,
                 onValueChange = { amount = it },
-                label = { Text("Valor (R$)") },
+                label = { Text(stringResource(R.string.hint_expense_amount)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -74,13 +84,13 @@ fun ExpenseScreen(
                     onCheckedChange = { isShared = it }
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Despesa Compartilhada")
+                Text(stringResource(R.string.label_shared_expense))
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
             if (!isShared) {
-                val selectedPersonName = persons.find { it.id == selectedPayerId }?.name ?: "Selecione quem paga"
+                val selectedPersonName = persons.find { it.id == selectedPayerId }?.name ?: promptSelectPayer
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -90,7 +100,7 @@ fun ExpenseScreen(
                         onClick = { expanded = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = "Quem Paga: $selectedPersonName")
+                        Text(text = labelPayerFormat.format(selectedPersonName))
                     }
                     DropdownMenu(
                         expanded = expanded,
@@ -128,27 +138,27 @@ fun ExpenseScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Adicionar Despesa")
+                Text(stringResource(R.string.btn_add_expense))
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Despesas Lançadas:", fontSize = 18.sp)
+            Text(stringResource(R.string.header_recorded_expenses), fontSize = 18.sp)
             Spacer(modifier = Modifier.height(8.dp))
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(expenses) { expense ->
-                    val payerName = persons.find { it.id == expense.payerId }?.name ?: "Todos"
+                    val payerName = persons.find { it.id == expense.payerId }?.name ?: everyoneText
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = "Descrição: ${expense.description}", fontSize = 16.sp)
-                            Text(text = "Valor: R$ ${expense.amount}", fontSize = 14.sp)
-                            Text(text = if (expense.isShared) "Tipo: Compartilhada" else "Tipo: Específica (Pago por: $payerName)", fontSize = 14.sp)
+                            Text(text = labelDescFormat.format(expense.description), fontSize = 16.sp)
+                            Text(text = labelAmtFormat.format(expense.amount), fontSize = 14.sp)
+                            Text(text = if (expense.isShared) typeSharedText else typeSpecificFormat.format(payerName), fontSize = 14.sp)
                         }
                     }
                 }

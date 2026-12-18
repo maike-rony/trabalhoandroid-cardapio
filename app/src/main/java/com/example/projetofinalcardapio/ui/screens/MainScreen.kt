@@ -5,8 +5,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.projetofinalcardapio.R
 
 @Composable
 fun MainScreen(
@@ -26,7 +28,7 @@ fun MainScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Menu Principal - Cardápio",
+                text = stringResource(R.string.menu_title),
                 fontSize = 24.sp,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
@@ -37,7 +39,7 @@ fun MainScreen(
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
             ) {
-                Text(text = "1. Cadastrar Pessoas")
+                Text(text = stringResource(R.string.menu_register_persons))
             }
 
             Button(
@@ -46,7 +48,7 @@ fun MainScreen(
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
             ) {
-                Text(text = "2. Lançar Despesas")
+                Text(text = stringResource(R.string.menu_record_expenses))
             }
 
             Button(
@@ -55,7 +57,7 @@ fun MainScreen(
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
             ) {
-                Text(text = "3. Ratear Conta")
+                Text(text = stringResource(R.string.menu_split_bill))
             }
         }
     }

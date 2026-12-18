@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Projeto Final Cardápio</string>
+    <string name="menu_title">Menu Principal - Cardápio</string>
+    <string name="menu_register_persons">1. Cadastrar Pessoas</string>
+    <string name="menu_record_expenses">2. Lançar Despesas</string>
+    <string name="menu_split_bill">3. Ratear Conta</string>
+
+    <string name="title_register_persons">Cadastrar Pessoas</string>
+    <string name="title_record_expenses">Lançar Despesas</string>
+    <string name="title_split_bill">Ratear Conta</string>
+
+    <string name="btn_back">Voltar</string>
+    <string name="btn_add">Adicionar</string>
+    <string name="btn_add_expense">Adicionar Despesa</string>
+
+    <string name="hint_person_name">Nome da Pessoa</string>
+    <string name="header_registered_persons">Pessoas Cadastradas:</string>
+
+    <string name="hint_expense_description">Descrição da Despesa</string>
+    <string name="hint_expense_amount">Valor (R$)</string>
+    <string name="label_shared_expense">Despesa Compartilhada</string>
+    <string name="prompt_select_payer">Selecione quem paga</string>
+    <string name="label_payer">Quem Paga: %s</string>
+    <string name="header_recorded_expenses">Despesas Lançadas:</string>
+    <string name="label_expense_desc">Descrição: %s</string>
+    <string name="label_expense_amt">Valor: R$ %.2f</string>
+    <string name="type_shared">Tipo: Compartilhada</string>
+    <string name="type_specific">Tipo: Específica (Pago por: %s)</string>
+
+    <string name="header_split_summary">Resumo do Rateio</string>
+    <string name="label_total_general">Valor Total Geral: R$ %.2f</string>
+    <string name="msg_no_data">Nenhuma pessoa cadastrada ou despesa lançada.</string>
+</resources>
