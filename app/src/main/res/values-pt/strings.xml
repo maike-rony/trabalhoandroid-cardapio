@@ -12,6 +12,7 @@
     <string name="btn_back">Voltar</string>
     <string name="btn_add">Adicionar</string>
     <string name="btn_add_expense">Adicionar Despesa</string>
+    <string name="btn_clear_data">Limpar Dados</string>
 
     <string name="hint_person_name">Nome da Pessoa</string>
     <string name="header_registered_persons">Pessoas Cadastradas:</string>

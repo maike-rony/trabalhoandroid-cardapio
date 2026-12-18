@@ -6,12 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetofinalcardapio.R
+import com.example.projetofinalcardapio.ui.viewmodel.CardapioViewModel
 
 @Composable
 fun MainScreen(
+    viewModel: CardapioViewModel,
     onNavigateToPersons: () -> Unit,
     onNavigateToExpenses: () -> Unit,
     onNavigateToSplit: () -> Unit
@@ -24,12 +27,15 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(modifier = Modifier.height(48.dp))
+
             Text(
                 text = stringResource(R.string.menu_title),
                 fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
 
@@ -58,6 +64,18 @@ fun MainScreen(
                     .padding(vertical = 8.dp)
             ) {
                 Text(text = stringResource(R.string.menu_split_bill))
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedButton(
+                onClick = { viewModel.clearData() },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            ) {
+                Text(text = stringResource(R.string.btn_clear_data))
             }
         }
     }

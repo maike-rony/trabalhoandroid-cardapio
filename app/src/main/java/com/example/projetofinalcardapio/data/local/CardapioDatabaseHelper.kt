@@ -44,6 +44,16 @@ class CardapioDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATAB
         onCreate(db)
     }
 
+    fun clearAllData() {
+        try {
+            val db = writableDatabase
+            db.delete(TABLE_TODAS_AS_PESSOAS, null, null)
+            db.delete(TABLE_PESSOA_PARA_RATEAR, null, null)
+            db.delete(TABLE_DESPESAS, null, null)
+        } catch (_: Exception) {
+        }
+    }
+
     fun insertPerson(name: String) {
         val db = writableDatabase
         val valuesTodas = ContentValues().apply { put(COLUMN_NAME, name) }

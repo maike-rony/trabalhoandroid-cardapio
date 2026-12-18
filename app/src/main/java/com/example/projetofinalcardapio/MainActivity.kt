@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
                 NavHost(navController = navController, startDestination = "main") {
                     composable("main") {
                         MainScreen(
+                            viewModel = cardapioViewModel,
                             onNavigateToPersons = { navController.navigate("persons") },
                             onNavigateToExpenses = { navController.navigate("expenses") },
                             onNavigateToSplit = { navController.navigate("split") }
@@ -41,7 +42,8 @@ class MainActivity : ComponentActivity() {
                     composable("expenses") {
                         ExpenseScreen(
                             viewModel = cardapioViewModel,
-                            onBack = { navController.popBackStack() }
+                            onBack = { navController.popBackStack() },
+                            onNavigateToSplit = { navController.navigate("split") }
                         )
                     }
                     composable("split") {

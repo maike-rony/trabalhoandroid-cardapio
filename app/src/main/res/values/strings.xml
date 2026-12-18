@@ -12,6 +12,7 @@
     <string name="btn_back">Back</string>
     <string name="btn_add">Add</string>
     <string name="btn_add_expense">Add Expense</string>
+    <string name="btn_clear_data">Clear Data</string>
 
     <string name="hint_person_name">Person Name</string>
     <string name="header_registered_persons">Registered Persons:</string>

@@ -3,6 +3,7 @@ package com.example.projetofinalcardapio.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -10,7 +11,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,7 +28,8 @@ import java.util.Locale
 @Composable
 fun ExpenseScreen(
     viewModel: CardapioViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNavigateToSplit: () -> Unit
 ) {
     val persons by viewModel.persons.collectAsState()
     val expenses by viewModel.expenses.collectAsState()
@@ -32,6 +39,9 @@ fun ExpenseScreen(
     var isShared by remember { mutableStateOf(true) }
     var selectedPayerName by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
+
+    val amountFocusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
 
     val promptSelectPayer = stringResource(R.string.prompt_select_payer)
     val labelPayerFormat = stringResource(R.string.label_payer)
@@ -50,14 +60,11 @@ fun ExpenseScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.title_record_expenses)) },
                 navigationIcon = {
-                    TextButton(onClick = onBack) {
+                    IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            contentDescription = stringResource(R.string.btn_back)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.btn_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -70,139 +77,179 @@ fun ExpenseScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text(stringResource(R.string.hint_expense_description)) },
-                isError = description.isBlank() && amount.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = amount,
-                onValueChange = { input ->
-                    val digits = input.filter { it.isDigit() }
-                    amount = if (digits.isEmpty()) {
-                        ""
-                    } else {
-                        val parsed = digits.toLongOrNull() ?: 0L
-                        String.format(Locale.US, "%.2f", parsed / 100.0).replace('.', ',')
-                    }
-                },
-                label = { Text(stringResource(R.string.hint_expense_amount)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = amount.isNotBlank() && parsedAmount <= 0.0,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
-                Checkbox(
-                    checked = isShared,
-                    onCheckedChange = { isShared = it }
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text(stringResource(R.string.hint_expense_description)) },
+                    isError = description.isBlank() && amount.isNotBlank(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { amountFocusRequester.requestFocus() }),
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.label_shared_expense))
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { input ->
+                        if (input.all { it.isDigit() || it == '.' || it == ',' }) {
+                            amount = input
+                        }
+                    },
+                    label = { Text(stringResource(R.string.hint_expense_amount)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                    isError = amount.isNotBlank() && parsedAmount <= 0.0,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(amountFocusRequester)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Checkbox(
+                        checked = isShared,
+                        onCheckedChange = { isShared = it }
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.label_shared_expense))
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val currentSelectedPayer = selectedPayerName ?: promptSelectPayer
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentSize(Alignment.TopStart)
+                ) {
+                    OutlinedButton(
+                        onClick = { if (!isShared) expanded = true },
+                        enabled = !isShared,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = labelPayerFormat.format(if (isShared) (if (promptSelectPayer.contains("Select")) "N/A (Shared)" else "N/A (Compartilhada)") else currentSelectedPayer))
+                    }
+                    if (!isShared) {
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            persons.forEach { person ->
+                                DropdownMenuItem(
+                                    text = { Text(person.name) },
+                                    onClick = {
+                                        selectedPayerName = person.name
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        if (isFormValid) {
+                            viewModel.addExpense(
+                                description = description,
+                                amount = parsedAmount,
+                                isShared = isShared,
+                                payerName = if (isShared) null else selectedPayerName
+                            )
+                            description = ""
+                            amount = ""
+                            isShared = true
+                            selectedPayerName = null
+                            focusManager.clearFocus()
+                        }
+                    },
+                    enabled = isFormValid,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.btn_add_expense))
+                }
+
+                if (expenses.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onNavigateToSplit,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.menu_split_bill))
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.header_recorded_expenses),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(expenses) { expense ->
+                        val payerName = expense.payerId ?: everyoneText
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(text = labelDescFormat.format(expense.description), fontSize = 16.sp)
+                                    Text(text = String.format(Locale.US, labelAmtFormat, expense.amount), fontSize = 14.sp)
+                                    Text(text = if (expense.isShared) typeSharedText else typeSpecificFormat.format(payerName), fontSize = 14.sp)
+                                }
+                                TextButton(
+                                    onClick = { viewModel.deleteExpense(expense.id) },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                ) {
+                                    Text("Excluir")
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            val currentSelectedPayer = selectedPayerName ?: promptSelectPayer
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .wrapContentSize(Alignment.TopStart)
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                OutlinedButton(
-                    onClick = { if (!isShared) expanded = true },
-                    enabled = !isShared,
-                    modifier = Modifier.fillMaxWidth()
+                Button(
+                    onClick = onBack,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                    modifier = Modifier.widthIn(min = 200.dp)
                 ) {
-                    Text(text = labelPayerFormat.format(if (isShared) (if (promptSelectPayer.contains("Select")) "N/A (Shared)" else "N/A (Compartilhada)") else currentSelectedPayer))
-                }
-                if (!isShared) {
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
-                    ) {
-                        persons.forEach { person ->
-                            DropdownMenuItem(
-                                text = { Text(person.name) },
-                                onClick = {
-                                    selectedPayerName = person.name
-                                    expanded = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = {
-                    if (isFormValid) {
-                        viewModel.addExpense(
-                            description = description,
-                            amount = parsedAmount,
-                            isShared = isShared,
-                            payerName = if (isShared) null else selectedPayerName
-                        )
-                        description = ""
-                        amount = ""
-                        isShared = true
-                        selectedPayerName = null
-                    }
-                },
-                enabled = isFormValid,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.btn_add_expense))
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(stringResource(R.string.header_recorded_expenses), fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(expenses) { expense ->
-                    val payerName = expense.payerId ?: everyoneText
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = labelDescFormat.format(expense.description), fontSize = 16.sp)
-                                Text(text = String.format(Locale.US, labelAmtFormat, expense.amount), fontSize = 14.sp)
-                                Text(text = if (expense.isShared) typeSharedText else typeSpecificFormat.format(payerName), fontSize = 14.sp)
-                            }
-                            TextButton(
-                                onClick = { viewModel.deleteExpense(expense.id) },
-                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                            ) {
-                                Text("Excluir")
-                            }
-                        }
-                    }
+                    Text(stringResource(R.string.btn_back))
                 }
             }
         }

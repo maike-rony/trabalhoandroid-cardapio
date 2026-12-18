@@ -9,6 +9,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+data class PersonSplitDetail(
+    val person: Person,
+    val totalAmount: Double,
+    val sharedAmount: Double,
+    val sharedExpenses: List<Expense>,
+    val specificExpenses: List<Expense>
+)
+
 class CardapioViewModel(application: Application) : AndroidViewModel(application) {
     private val dbHelper = CardapioDatabaseHelper(application)
 
@@ -53,32 +61,34 @@ class CardapioViewModel(application: Application) : AndroidViewModel(application
         _expenses.value = dbHelper.getAllExpenses()
     }
 
-    fun calculateSplit(currentPersons: List<Person>, currentExpenses: List<Expense>): Map<Person, Double> {
-        if (currentPersons.isEmpty()) return emptyMap()
+    fun clearData() {
+        dbHelper.clearAllData()
+        _persons.value = dbHelper.getPessoasParaRatear()
+        _todasAsPessoas.value = dbHelper.getAllTodasAsPessoas()
+        _expenses.value = dbHelper.getAllExpenses()
+    }
 
-        val result = mutableMapOf<Person, Double>()
-        currentPersons.forEach { result[it] = 0.0 }
+    fun calculateDetailedSplit(currentPersons: List<Person>, currentExpenses: List<Expense>): List<PersonSplitDetail> {
+        if (currentPersons.isEmpty()) return emptyList()
 
         val sharedExpenses = currentExpenses.filter { it.isShared }
         val specificExpenses = currentExpenses.filter { !it.isShared }
 
-        if (sharedExpenses.isNotEmpty() && currentPersons.isNotEmpty()) {
-            val totalShared = sharedExpenses.sumOf { it.amount }
-            val perPersonShared = totalShared / currentPersons.size
-            currentPersons.forEach { person ->
-                result[person] = (result[person] ?: 0.0) + perPersonShared
-            }
-        }
+        val totalShared = sharedExpenses.sumOf { it.amount }
+        val perPersonShared = if (currentPersons.isNotEmpty()) totalShared / currentPersons.size else 0.0
 
-        specificExpenses.forEach { expense ->
-            expense.payerId?.let { payerName ->
-                val person = currentPersons.find { it.name == payerName }
-                if (person != null) {
-                    result[person] = (result[person] ?: 0.0) + expense.amount
-                }
-            }
-        }
+        return currentPersons.map { person ->
+            val personSpecifics = specificExpenses.filter { it.payerId == person.name }
+            val specificTotal = personSpecifics.sumOf { it.amount }
+            val total = perPersonShared + specificTotal
 
-        return result
+            PersonSplitDetail(
+                person = person,
+                totalAmount = total,
+                sharedAmount = perPersonShared,
+                sharedExpenses = sharedExpenses,
+                specificExpenses = personSpecifics
+            )
+        }
     }
 }
